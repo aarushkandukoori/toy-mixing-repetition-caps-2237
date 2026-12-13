@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repetition caps in a toy data mixing problem</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>Repetition caps in a toy data mixing problem</h1>
+<p>On synthetic data, a mix chosen from a predictor that never sees repetition asks for more and more repeats of small domains as the budget grows, and a cap on epochs per domain changes how much true loss that costs.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Chen et al., Olmix: A Framework for Data Mixing Throughout LM Development (arXiv:2602.12237).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>A small analytic toy with five synthetic domains of finite size and three synthetic tasks. A plan is the mix that minimizes a repetition-free predictor (the view small proxy runs would give), optionally with a cap on epochs per domain. Each plan is scored with a true toy loss where repeated tokens are worth less than fresh ones, and the gap to the best achievable mix is reported as a percent of reducible loss. Panel a sweeps the cap at three budgets. Panel b shows how many epochs the uncapped plan and the best mix ask for as the budget grows. A robustness check repeats the sweep in six randomly jittered worlds. Everything is synthetic and the code computes every number.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Most epochs asked by uncapped plan, budget 100 (epochs)</td><td>4.614</td></tr><tr><td>Most epochs asked by uncapped plan, budget 1000 (epochs)</td><td>46.078</td></tr><tr><td>Most epochs asked by best mix, budget 1000 (epochs)</td><td>9.675</td></tr><tr><td>Gap with no cap, budget 100 (% of reducible loss)</td><td>0.3667</td></tr><tr><td>Gap with no cap, budget 1000 (% of reducible loss)</td><td>4.4111</td></tr><tr><td>Gap with cap of 1 epoch, budget 1000 (% reducible loss)</td><td>11.347</td></tr><tr><td>Best epoch cap, budget 100 (epochs)</td><td>3.0</td></tr><tr><td>Best epoch cap, budget 1000 (epochs)</td><td>8.0</td></tr><tr><td>Gap with best cap, budget 1000 (% of reducible loss)</td><td>0.664</td></tr><tr><td>Jittered toy worlds checked (count)</td><td>6</td></tr><tr><td>Jittered worlds where a cap helped (count)</td><td>6</td></tr><tr><td>Median best cap across jittered worlds (epochs)</td><td>7.0</td></tr></table>
+<ul><li>In this toy, the plan chosen by the repetition-free predictor barely changed with budget (weight drift 4.3e-04 between budgets 100 and 1000), so its heaviest domain went from 4.61 epochs at budget 100 to 46.08 epochs at budget 1000, while the best mix asked for at most 9.67.</li><li>Following that uncapped plan cost more as the budget grew. Its gap to the best mix rose from 0.367% of reducible loss at budget 100 to 4.411% at budget 1000.</li><li>A strict cap of 1 epoch per domain did worse than no cap at every budget (1.835%, 4.154% and 11.347%), because it throws away too much of the small, valuable domains.</li><li>A moderate cap worked best in this toy: a cap of 3 at budget 100 (gap 0.120%), 4 at budget 300 (gap 0.113%) and 8 at budget 1000 (gap 0.664%).</li><li>In 6 randomly jittered toy worlds at budget 1000, a cap helped in 6/6, with best caps between 6.0 and 12.0 (median 7.0).</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>Everything is synthetic. The five domains, three tasks and the loss formula are made up by the code, so none of this is real training data or real model behavior.</li><li>This is a small analytic toy with one base world and only 6 jittered variants, so the specific best caps should not be read as general advice.</li><li>It illustrates an idea from the paper in a simplified setting. It does not test, reproduce or evaluate the paper&#x27;s own method or results.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>How a repetition cap for data mixing should move with budget</strong>. When some domains are small, how should a cap on repeated epochs per domain be set as the target budget grows, and can small proxy runs predict that cap ahead of time?</p>
+<ol><li>Week 1: extend the toy so the predictor is fit from a noisy proxy swarm, and check whether the best cap still tracks budget.</li><li>Week 2: assemble a small corpus from public domains, shrinking two of them on purpose to force repetition.</li><li>Week 3: train small models at two budgets across a handful of caps and record downstream loss.</li><li>Week 4: compare measured cap curves with the toy, and write a short note with code and plots.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/toy-mixing-repetition-caps-2237">https://github.com/aarushkandukoori/toy-mixing-repetition-caps-2237</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>

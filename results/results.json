@@ -1,0 +1,14 @@
+{
+  "max_epochs_plan_T100": 4.614,
+  "max_epochs_plan_T1000": 46.078,
+  "max_epochs_ref_T1000": 9.675,
+  "gap_pct_nocap_T100": 0.3667,
+  "gap_pct_nocap_T1000": 4.4111,
+  "gap_pct_cap1_T1000": 11.347,
+  "best_cap_T100": 3.0,
+  "best_cap_T1000": 8.0,
+  "gap_pct_bestcap_T1000": 0.664,
+  "worlds_checked": 6,
+  "worlds_cap_helps": 6,
+  "worlds_median_best_cap": 7.0
+}
